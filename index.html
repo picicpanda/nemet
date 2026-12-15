@@ -218,6 +218,7 @@
     <button type="button" data-mode="reading">Szövegértés <small>Igaz vagy hamis állítások</small></button>
     <button type="button" data-mode="sentence">Mondatalkotás <small>Mondatok írása Präsensben és Perfektben</small></button>
     <button type="button" data-mode="dialogue">Párbeszéd rendezése <small>Mondatok helyes sorrendbe állítása</small></button>
+    <button type="button" data-mode="pages24-25">24–25. oldal <small>A csatolt oldalak új feladatai</small></button>
     <button type="button" data-mode="mixed">Véletlenszerű <small>Az összes feladattípus vegyesen</small></button>
     <p class="menu-note">Az eredmények és a sorozat automatikusan megmaradnak ebben a böngészőben, oldalfrissítés után is. Az aktuális eredmények nullázása csak a felső találat- és sorozatszámlálót indítja újra; az összesített statisztika megmarad. Másik eszközre nem szinkronizálódnak. A böngésző adatainak törlése a statisztikákat is törli. A megoldás felfedése utáni próbálkozások nem számítanak bele.</p>
     <button type="button" class="back-button" id="resetCurrentResults">Aktuális eredmények nullázása</button>
@@ -393,7 +394,25 @@
     { word: "vorsichtig", meaning: ["óvatos", "óvatosan"] },
     { word: "Zum Glück", meaning: ["szerencsére"] },
     { word: "verletzt", meaning: ["megsérült", "sérült"] },
-    { word: "bisschen", meaning: ["kicsit", "egy kicsit"] }
+    { word: "bisschen", meaning: ["kicsit", "egy kicsit"] },
+    { word: "Slacklining", meaning: ["slackline-on egyensúlyozás", "hevederen egyensúlyozás"] },
+    { word: "Trampolinspringen", meaning: ["trambulinugrás", "trambulinozás"] },
+    { word: "Kajakfahren", meaning: ["kajakozás"] },
+    { word: "Parkour", meaning: ["parkour"] },
+    { word: "Westernreiten", meaning: ["westernlovaglás"] },
+    { word: "laufen", meaning: ["fut", "futni"] },
+    { word: "springen", meaning: ["ugrik", "ugrani"] },
+    { word: "balancieren", meaning: ["egyensúlyozik", "egyensúlyozni"] },
+    { word: "boxen", meaning: ["bokszol", "bokszolni"] },
+    { word: "Publikum", meaning: ["közönség"] },
+    { word: "Jury", meaning: ["zsűri"] },
+    { word: "Moderator", meaning: ["műsorvezető"] },
+    { word: "Kandidat", meaning: ["versenyző", "jelölt"] },
+    { word: "Talentwettbewerb", meaning: ["tehetségkutató verseny", "tehetségverseny"] },
+    { word: "auftreten", meaning: ["fellép", "színpadra lép"] },
+    { word: "abstimmen", meaning: ["szavaz", "szavazni"] },
+    { word: "Vorschlag", meaning: ["javaslat", "ötlet"] },
+    { word: "einverstanden", meaning: ["egyetért", "benne van"] }
   ];
 
   const possessiveExercises = [
@@ -428,7 +447,11 @@
     ["Ich sehe ", " Freundin im Park.", "meine", "az én barátnőmet"],
     ["Kinder, wo ist ", " Ball?", "euer", "a ti labdátok"],
     ["Anna erzählt ", " Mutter eine Geschichte.", "ihrer", "Anna anyjának"],
-    ["Frau Weber, ich gebe ", " Kindern die Bücher.", "Ihren", "az Ön gyermekeinek"]
+    ["Frau Weber, ich gebe ", " Kindern die Bücher.", "Ihren", "az Ön gyermekeinek"],
+    ["Ich gehe zum Training. Wo ist ", " Sporttasche?", "meine", "az én sporttáskám"],
+    ["Der Moderator stellt ", " Kandidaten vor.", "seine", "a saját versenyzőit"],
+    ["Wir bringen ", " Schwimmsachen zum See mit.", "unsere", "a mi úszófelszerelésünket"],
+    ["Paul trainiert mit ", " Mannschaft.", "seiner", "az ő csapatával (Paul csapatával)"]
   ];
 
   const perfektExercises = [
@@ -455,7 +478,12 @@
     ["Ich habe eine leckere Suppe ", ".", "gegessen", "essen"],
     ["Am nächsten Tag haben wir ein Museum ", ".", "besucht", "besuchen"],
     ["Das Museum hat meiner Schwester gut ", ".", "gefallen", "gefallen"],
-    ["Abends sind wir im Hotel ", ".", "geblieben", "bleiben"]
+    ["Abends sind wir im Hotel ", ".", "geblieben", "bleiben"],
+    ["Der Moderator hat die Kandidaten ", ".", "vorgestellt", "vorstellen"],
+    ["Die Jury hat den Auftritt ", ".", "bewertet", "bewerten"],
+    ["Am Ende haben die Zuschauer für ihren Favoriten ", ".", "abgestimmt", "abstimmen"],
+    ["Die Sängerin ist auf der Bühne ", ".", "aufgetreten", "auftreten"],
+    ["Ich habe gestern bei einem Talentwettbewerb ", ".", "mitgemacht", "mitmachen"]
   ];
 
   const sportExercises = [
@@ -470,7 +498,13 @@
     ["Man sitzt auf einem Pferd und bewegt sich mit ihm.", "", "Reiten", ""],
     ["Man bewegt ein Boot mit Rudern über das Wasser.", "", "Rudern", ""],
     ["Zwei Teams werfen einen Ball durch einen hohen Korb.", "", "Basketball", ""],
-    ["Zwei Teams spielen einen Ball mit den Händen über ein hohes Netz, ohne ihn zu fangen.", "", "Volleyball", ""]
+    ["Zwei Teams spielen einen Ball mit den Händen über ein hohes Netz, ohne ihn zu fangen.", "", "Volleyball", ""],
+    ["Man balanciert auf einem breiten, elastischen Band, das zwischen zwei Punkten gespannt ist.", "", "Slacklining", ""],
+    ["Man springt auf einer elastischen Fläche immer wieder hoch in die Luft.", "", "Trampolinspringen", ""],
+    ["Man bewegt sich in einem kleinen Boot mit einem Doppelpaddel über das Wasser.", "", "Kajakfahren", ""],
+    ["Man überwindet beim Laufen, Springen und Klettern Hindernisse in der Stadt.", "", "Parkour", ""],
+    ["Man reitet mit einem besonderen Sattel und typischen Übungen im Westernstil.", "", "Westernreiten", ""],
+    ["Man schlägt beim Kämpfen mit gepolsterten Handschuhen.", "", "Boxen", ""]
   ];
 
   const sentenceExercises = [
@@ -483,7 +517,12 @@
     ["Der Trainer / die Übung / erklären (Präsens)", "", ["Der Trainer erklärt die Übung"], ""],
     ["Ich / am Wochenende / ein neues Spiel / ausprobieren (Perfekt)", "", ["Ich habe am Wochenende ein neues Spiel ausprobiert", "Am Wochenende habe ich ein neues Spiel ausprobiert", "Ich habe ein neues Spiel am Wochenende ausprobiert"], ""],
     ["Wir / morgen / zusammen / einkaufen (Präsens)", "", ["Wir kaufen morgen zusammen ein", "Morgen kaufen wir zusammen ein"], ""],
-    ["Anna / gestern / ein Buch / lesen (Perfekt)", "", ["Anna hat gestern ein Buch gelesen", "Gestern hat Anna ein Buch gelesen"], ""]
+    ["Anna / gestern / ein Buch / lesen (Perfekt)", "", ["Anna hat gestern ein Buch gelesen", "Gestern hat Anna ein Buch gelesen"], ""],
+    ["Der Moderator / die Kandidaten / vorstellen (Perfekt)", "", ["Der Moderator hat die Kandidaten vorgestellt"], ""],
+    ["Die Jury / den Auftritt / bewerten (Perfekt)", "", ["Die Jury hat den Auftritt bewertet"], ""],
+    ["Wir / am Wochenende / einen Vorschlag / machen (Perfekt)", "", ["Wir haben am Wochenende einen Vorschlag gemacht", "Am Wochenende haben wir einen Vorschlag gemacht"], ""],
+    ["Ich / lieber / schwimmen / (Präsens)", "", ["Ich schwimme lieber"], ""],
+    ["Die Kandidatin / auf der Bühne / auftreten (Perfekt)", "", ["Die Kandidatin ist auf der Bühne aufgetreten"], ""]
   ];
 
   const readingExercises = [
@@ -594,6 +633,26 @@
         ["Sie haben drei Stunden gespielt.", "", "Falsch", ""],
         ["Tom hat kein Spiel gewonnen.", "", "Richtig", ""]
       ]
+    },
+    {
+      passage: "Bei der Talentshow „Bühne frei!“ treten fünf Kandidatinnen und Kandidaten auf. Eine Kandidatin singt, ein Kandidat zeigt Zaubertricks und zwei Jugendliche tanzen zusammen. Die Jury bewertet die Auftritte. Danach stimmt das Publikum für seinen Lieblingsauftritt ab. Die Moderatorin verkündet am Ende den Gewinner.",
+      exercise: [
+        ["Bei der Show treten fünf Personen auf.", "", "Richtig", ""],
+        ["Ein Kandidat zeigt Zaubertricks.", "", "Richtig", ""],
+        ["Die Kandidaten bewerten die Jury.", "", "Falsch", ""],
+        ["Das Publikum stimmt für einen Auftritt ab.", "", "Richtig", ""],
+        ["Der Gewinner wird am Anfang der Show verkündet.", "", "Falsch", ""]
+      ]
+    },
+    {
+      passage: "Die Klasse 7b organisiert einen Sportwettbewerb. Zuerst schlägt Amir Slacklining und Trampolinspringen vor. Mia findet die Idee gut, aber Jonas hat keine Lust auf Trampolinspringen. Er möchte lieber Kajakfahren. Die Klasse stimmt ab und entscheidet sich für Slacklining. Am Samstag probieren alle den Sport im Park aus.",
+      exercise: [
+        ["Amir macht einen Vorschlag für den Wettbewerb.", "", "Richtig", ""],
+        ["Mia lehnt Amirs Idee ab.", "", "Falsch", ""],
+        ["Jonas möchte lieber Kajakfahren.", "", "Richtig", ""],
+        ["Die Klasse entscheidet sich für Trampolinspringen.", "", "Falsch", ""],
+        ["Die Jugendlichen probieren Slacklining im Park aus.", "", "Richtig", ""]
+      ]
     }
   ];
 
@@ -681,7 +740,69 @@
       "B: Ich reite gern und besuche jeden Samstag einen Reitkurs.",
       "A: Wie heißt dein Pferd?",
       "B: Es heißt Stern und ist sehr ruhig."
+    ],
+    [
+      "A: Ich habe eine Idee für Samstag. Wollen wir zusammen Kajak fahren?",
+      "B: Das ist eine gute Idee! Wann treffen wir uns?",
+      "A: Vielleicht um zehn Uhr am See?",
+      "B: Einverstanden. Ich bringe meine Schwimmweste mit."
+    ],
+    [
+      "A: Hast du Lust, am Wochenende Trampolinspringen auszuprobieren?",
+      "B: Das mag ich nicht so gern. Ich würde lieber Parkour machen.",
+      "A: Gute Idee, im Park gibt es einen Anfängerkurs.",
+      "B: Prima! Dann machen wir das."
+    ],
+    [
+      "A: Möchtest du bei der Talentshow mitmachen?",
+      "B: Ich habe keine Lust, allein auf der Bühne zu singen.",
+      "A: Wir können zusammen auftreten. Ich spiele Gitarre.",
+      "B: Na gut, das klingt gut. Ich singe dazu."
     ]
+  ];
+
+  const page24Category = "pages24-25";
+  const page24Vocabulary = vocabulary.filter(({ word }) =>
+    ["Slacklining", "Trampolinspringen", "Kajakfahren", "Parkour", "Westernreiten", "laufen", "springen",
+      "balancieren", "boxen", "Publikum", "Jury", "Moderator", "Kandidat", "Talentwettbewerb", "auftreten",
+      "abstimmen", "Vorschlag", "einverstanden"].includes(word));
+  const page24PossessiveExercises = possessiveExercises.filter(([before]) =>
+    ["Ich gehe zum Training. Wo ist ", "Der Moderator stellt ", "Wir bringen ", "Paul trainiert mit "]
+      .includes(before));
+  const page24PerfektExercises = perfektExercises.filter(([before]) =>
+    ["Der Moderator hat die Kandidaten ", "Die Jury hat den Auftritt ",
+      "Am Ende haben die Zuschauer für ihren Favoriten ", "Die Sängerin ist auf der Bühne ",
+      "Ich habe gestern bei einem Talentwettbewerb "].includes(before));
+  const page24SportExercises = sportExercises.filter(([, , answer]) =>
+    ["Slacklining", "Trampolinspringen", "Kajakfahren", "Parkour", "Westernreiten", "Boxen"].includes(answer));
+  const page24SentenceExercises = sentenceExercises.filter(([prompt]) =>
+    ["Der Moderator / die Kandidaten / vorstellen (Perfekt)",
+      "Die Jury / den Auftritt / bewerten (Perfekt)",
+      "Wir / am Wochenende / einen Vorschlag / machen (Perfekt)",
+      "Ich / lieber / schwimmen / (Präsens)",
+      "Die Kandidatin / auf der Bühne / auftreten (Perfekt)"].includes(prompt));
+  const page24ReadingExercises = readingExercises.filter(({ passage }) =>
+    passage.startsWith("Bei der Talentshow ") || passage.startsWith("Die Klasse 7b organisiert "));
+  const page24Dialogues = dialogues.filter(([firstLine]) =>
+    firstLine.startsWith("A: Ich habe eine Idee für Samstag") ||
+    firstLine.startsWith("A: Hast du Lust, am Wochenende Trampolinspringen") ||
+    firstLine.startsWith("A: Möchtest du bei der Talentshow"));
+  const page24Questions = [
+    ...page24Vocabulary.flatMap((entry) =>
+      ["german-to-hungarian", "hungarian-to-german"].map((direction) =>
+        ({ mode: "vocabulary", entry, direction, category: page24Category }))),
+    ...page24PossessiveExercises.map((exercise) =>
+      ({ mode: "possessive", exercise: [exercise], category: page24Category })),
+    ...page24PerfektExercises.map((exercise) =>
+      ({ mode: "perfekt", exercise: [exercise], category: page24Category })),
+    ...page24SportExercises.map((exercise) =>
+      ({ mode: "sport", exercise: [exercise], category: page24Category })),
+    ...page24SentenceExercises.map((exercise) =>
+      ({ mode: "sentence", exercise: [exercise], category: page24Category })),
+    ...page24ReadingExercises.map(({ passage, exercise }) =>
+      ({ mode: "reading", passage, exercise, category: page24Category })),
+    ...page24Dialogues.map((dialogue) =>
+      ({ mode: "dialogue", dialogue, category: page24Category }))
   ];
 
   const menu = document.querySelector("#menu");
@@ -871,6 +992,7 @@
 
   function sameQuestion(first, second) {
     return first && second && first.mode === second.mode &&
+      first.category === second.category &&
       first.direction === second.direction &&
       (first.mode === "verb" ? first.verb === second.verb
         : first.mode === "vocabulary" ? first.entry === second.entry
@@ -943,16 +1065,26 @@
         const directions = ["german-to-hungarian", "hungarian-to-german"];
         remaining = [
           ...verbs.flatMap((verb) => directions.map((direction) => ({ mode: "verb", verb, direction }))),
-          ...vocabulary.flatMap((entry) => directions.map((direction) => ({ mode: "vocabulary", entry, direction }))),
-          ...possessiveExercises.map((sentence) => ({ mode: "possessive", exercise: [sentence] })),
-          ...perfektExercises.map((sentence) => ({ mode: "perfekt", exercise: [sentence] })),
-          ...sportExercises.map((sentence) => ({ mode: "sport", exercise: [sentence] })),
-          ...sentenceExercises.map((sentence) => ({ mode: "sentence", exercise: [sentence] })),
-          ...readingExercises.map(({ passage, exercise }) => ({ mode: "reading", passage, exercise })),
-          ...dialogues.map((dialogue) => ({ mode: "dialogue", dialogue }))
+          ...vocabulary.filter((entry) => !page24Vocabulary.includes(entry))
+            .flatMap((entry) => directions.map((direction) => ({ mode: "vocabulary", entry, direction }))),
+          ...possessiveExercises.filter((exercise) => !page24PossessiveExercises.includes(exercise))
+            .map((sentence) => ({ mode: "possessive", exercise: [sentence] })),
+          ...perfektExercises.filter((exercise) => !page24PerfektExercises.includes(exercise))
+            .map((sentence) => ({ mode: "perfekt", exercise: [sentence] })),
+          ...sportExercises.filter((exercise) => !page24SportExercises.includes(exercise))
+            .map((sentence) => ({ mode: "sport", exercise: [sentence] })),
+          ...sentenceExercises.filter((exercise) => !page24SentenceExercises.includes(exercise))
+            .map((sentence) => ({ mode: "sentence", exercise: [sentence] })),
+          ...readingExercises.filter((reading) => !page24ReadingExercises.includes(reading))
+            .map(({ passage, exercise }) => ({ mode: "reading", passage, exercise })),
+          ...dialogues.filter((dialogue) => !page24Dialogues.includes(dialogue))
+            .map((dialogue) => ({ mode: "dialogue", dialogue })),
+          ...page24Questions
         ];
         if (selectedMode !== "mixed") {
-          remaining = remaining.filter((question) => question.mode === selectedMode);
+          remaining = remaining.filter((question) => selectedMode === page24Category
+            ? question.category === page24Category
+            : question.mode === selectedMode && !question.category);
         }
         const notScheduled = remaining.filter((question) =>
           !reviews.some((review) => sameQuestion(review.question, question)));
@@ -971,7 +1103,10 @@
       clozeSentences.classList.toggle("single-question", singleQuestion);
       clozeContext.hidden = current.mode !== "sport" && current.mode !== "reading";
       clozeContext.textContent = current.mode === "reading" ? current.passage
-        : current.mode === "sport" ? sportExercises.map((sentence) => sentence[2]).join(" · ") : "";
+        : current.mode === "sport" ? (current.category === page24Category
+          ? page24SportExercises
+          : sportExercises.filter((sentence) => !page24SportExercises.includes(sentence)))
+          .map((sentence) => sentence[2]).join(" · ") : "";
       if (current.mode === "dialogue") {
         dialogueOrder = current.dialogue.slice();
         shuffle(dialogueOrder);
