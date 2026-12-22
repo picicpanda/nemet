@@ -58,7 +58,7 @@
   .menu-note { margin-top: 20px !important; font-size: .9rem; }
   .statistics { margin-top: 20px; }
   .statistics summary { cursor: pointer; font-weight: 800; }
-  .statistics table { min-width: 520px; margin-top: 12px; }
+  .statistics table { min-width: 620px; margin-top: 12px; }
   .statistics th, .statistics td { padding: 8px; text-align: left; }
   .storage-notice:not(:empty) { margin: 12px; padding: 12px; background: #fff0d6; color: #643c13; }
   .back-button { background: #eee8ff; color: #3b207d; box-shadow: 0 4px 0 #c9b9ee; }
@@ -205,6 +205,7 @@
     <p class="score">
       <span>⭐ Találat <b id="score">0/0</b></span>
       <span>🔥 Sorozat <b id="streak">0</b></span>
+      <span>⏭ Átugorva <b id="skipped">0</b></span>
     </p>
   </header>
   <section class="game menu" id="menu" aria-labelledby="menuHeading">
@@ -220,19 +221,19 @@
     <button type="button" data-mode="dialogue">Párbeszéd rendezése <small>Mondatok helyes sorrendbe állítása</small></button>
     <button type="button" data-mode="pages24-25">24–25. oldal <small>A csatolt oldalak új feladatai</small></button>
     <button type="button" data-mode="mixed">Véletlenszerű <small>Az összes feladattípus vegyesen</small></button>
-    <p class="menu-note">Az eredmények és a sorozat automatikusan megmaradnak ebben a böngészőben, oldalfrissítés után is. Az aktuális eredmények nullázása csak a felső találat- és sorozatszámlálót indítja újra; az összesített statisztika megmarad. Másik eszközre nem szinkronizálódnak. A böngésző adatainak törlése a statisztikákat is törli. A megoldás felfedése utáni próbálkozások nem számítanak bele.</p>
+    <p class="menu-note">Az eredmények automatikusan megmaradnak ebben a böngészőben, oldalfrissítés után is. Az aktuális eredmények nullázása csak a találat-, sorozat- és átugrás-számlálót indítja újra; az összesített statisztika megmarad. Másik eszközre nem szinkronizálódnak. A böngésző adatainak törlése a statisztikákat is törli. A megoldás felfedése utáni próbálkozások nem számítanak bele.</p>
     <button type="button" class="back-button" id="resetCurrentResults">Aktuális eredmények nullázása</button>
     <details class="statistics">
       <summary>Elmentett statisztikák</summary>
       <p id="statisticsSummary"></p>
       <div class="table-scroll">
         <table aria-label="Eredmények feladattípusonként">
-          <thead><tr><th>Feladattípus</th><th>Helyes / összes</th><th>Elsőre helyes</th><th>Találati arány</th><th>Legjobb sorozat</th></tr></thead>
+          <thead><tr><th>Feladattípus</th><th>Helyes / összes</th><th>Elsőre helyes</th><th>Átugorva</th><th>Találati arány</th><th>Legjobb sorozat</th></tr></thead>
           <tbody id="statisticsRows"></tbody>
         </table>
       </div>
       <button type="button" id="downloadStatistics">Eredmények letöltése (TXT)</button>
-      <p>A letöltött jelentést elküldheted a szülődnek. Minden ellenőrzés egy próbálkozásnak számít, a javítások is, kivéve a megoldás felfedése után. Az elsőre helyes válaszokat csak ennek a számlálónak a bevezetése óta számoljuk; a korábbi eredmények megmaradnak.</p>
+      <p>A letöltött jelentést elküldheted a szülődnek. Minden ellenőrzés egy próbálkozásnak számít, a javítások is, kivéve a megoldás felfedése után. Az átugrott feladatok külön számlálódnak, nem számítanak próbálkozásnak. Az elsőre helyes válaszokat csak ennek a számlálónak a bevezetése óta számoljuk; a korábbi eredmények megmaradnak.</p>
     </details>
   </section>
   <p class="storage-notice" id="storageNotice" role="alert"></p>
@@ -296,6 +297,7 @@
         <ol id="clozeSentences"></ol>
       </section>
       <button type="submit">Ellenőrzés →</button>
+      <button type="button" class="back-button" id="skipQuestion">Feladat átugrása →</button>
     </form>
     <button type="button" class="back-button" id="backToMenu">← Vissza a menübe</button>
   </section>
@@ -814,6 +816,7 @@
   const feedback = document.querySelector("#feedback");
   const score = document.querySelector("#score");
   const streakDisplay = document.querySelector("#streak");
+  const skippedDisplay = document.querySelector("#skipped");
   const meaningInput = document.querySelector("#meaningAnswer");
   const meaningLabel = document.querySelector("#meaningLabel");
   const meaningQuestion = document.querySelector("#meaningQuestion");
@@ -856,14 +859,15 @@
   let attempts = statistics.currentResults.attempts;
   let correctAnswers = statistics.currentResults.correct;
   let streak = statistics.currentResults.streak;
+  let skipped = statistics.currentResults.skipped;
 
   function emptyResults() {
-    return { attempts: 0, correct: 0, firstTry: 0, streak: 0, bestStreak: 0 };
+    return { attempts: 0, correct: 0, firstTry: 0, skipped: 0, streak: 0, bestStreak: 0 };
   }
 
   function loadStatistics() {
     const empty = {
-      version: 2, firstAttempt: null, lastAttempt: null,
+      version: 3, firstAttempt: null, lastAttempt: null,
       total: emptyResults(), currentResults: emptyResults(),
       modes: Object.fromEntries(Object.keys(modeLabels).map((mode) => [mode, emptyResults()]))
     };
@@ -876,32 +880,41 @@
           Number.isSafeInteger(result[key]) && result[key] >= 0) &&
         (data.version === 1 ||
           (Number.isSafeInteger(result.firstTry) && result.firstTry >= 0 && result.firstTry <= result.correct)) &&
+        (data.version < 3 || (Number.isSafeInteger(result.skipped) && result.skipped >= 0)) &&
         result.correct <= result.attempts && result.streak <= result.bestStreak &&
         result.bestStreak <= result.correct;
       const validDate = (value) => typeof value === "string" &&
         Number.isFinite(Date.parse(value));
-      if (!data || ![1, 2].includes(data.version) || !validResults(data.total) || !data.modes ||
+      if (!data || ![1, 2, 3].includes(data.version) || !validResults(data.total) || !data.modes ||
           (data.currentResults !== undefined &&
             (!validResults(data.currentResults) ||
               data.currentResults.attempts > data.total.attempts ||
               data.currentResults.correct > data.total.correct ||
-              (data.version === 2 && data.currentResults.firstTry > data.total.firstTry))) ||
+              (data.version >= 2 && data.currentResults.firstTry > data.total.firstTry) ||
+              (data.version >= 3 && data.currentResults.skipped > data.total.skipped))) ||
           !Object.keys(modeLabels).every((mode) => validResults(data.modes[mode])) ||
           (data.total.attempts === 0
             ? data.firstAttempt !== null || data.lastAttempt !== null
             : !validDate(data.firstAttempt) || !validDate(data.lastAttempt) ||
               Date.parse(data.firstAttempt) > Date.parse(data.lastAttempt)) ||
-          (data.version === 1 ? ["attempts", "correct"] : ["attempts", "correct", "firstTry"]).some((key) =>
+          (data.version === 1 ? ["attempts", "correct"] :
+            data.version === 2 ? ["attempts", "correct", "firstTry"] :
+              ["attempts", "correct", "firstTry", "skipped"]).some((key) =>
             Object.keys(modeLabels).reduce((sum, mode) => sum + data.modes[mode][key], 0) !== data.total[key])) {
         throw new Error("Érvénytelen statisztikai adatok.");
       }
       if (data.currentResults === undefined) data.currentResults = { ...data.total };
+      if (data.version < 3) {
+        for (const result of [data.total, data.currentResults, ...Object.values(data.modes)]) {
+          result.skipped = 0;
+        }
+      }
       if (data.version === 1) {
         for (const result of [data.total, data.currentResults, ...Object.values(data.modes)]) {
           result.firstTry = 0;
         }
-        data.version = 2;
       }
+      data.version = 3;
       return data;
     } catch (error) {
       canSaveStatistics = false;
@@ -917,13 +930,15 @@
   }
 
   function resultText(result) {
-    return result.correct + "/" + result.attempts + " · Elsőre helyes: " + result.firstTry + " · Találati arány: " +
+    return result.correct + "/" + result.attempts + " · Elsőre helyes: " + result.firstTry +
+      " · Átugorva: " + result.skipped + " · Találati arány: " +
       accuracy(result) + " · Legjobb sorozat: " + result.bestStreak;
   }
 
   function renderStatistics() {
     score.textContent = correctAnswers + "/" + attempts;
     streakDisplay.textContent = streak;
+    skippedDisplay.textContent = skipped;
     document.querySelector("#statisticsSummary").textContent =
       "Összesen: " + resultText(statistics.total);
     const rows = document.querySelector("#statisticsRows");
@@ -931,7 +946,7 @@
     Object.entries(modeLabels).forEach(([mode, label]) => {
       const result = statistics.modes[mode];
       const row = document.createElement("tr");
-      [label, result.correct + "/" + result.attempts, result.firstTry, accuracy(result), result.bestStreak]
+      [label, result.correct + "/" + result.attempts, result.firstTry, result.skipped, accuracy(result), result.bestStreak]
         .forEach((value) => {
           const cell = document.createElement("td");
           cell.textContent = value;
@@ -955,6 +970,15 @@
     attempts = statistics.currentResults.attempts;
     correctAnswers = statistics.currentResults.correct;
     streak = statistics.currentResults.streak;
+    renderStatistics();
+    saveStatistics();
+  }
+
+  function recordSkip(mode) {
+    for (const result of [statistics.currentResults, statistics.total, statistics.modes[mode]]) {
+      result.skipped++;
+    }
+    skipped = statistics.currentResults.skipped;
     renderStatistics();
     saveStatistics();
   }
@@ -1468,6 +1492,15 @@
     }
   });
 
+  document.querySelector("#skipQuestion").addEventListener("click", () => {
+    recordSkip(current.mode);
+    feedback.classList.remove("success");
+    feedback.textContent = "A feladat átugorva.";
+    form.reset();
+    nextQuestion();
+    word.focus();
+  });
+
   renderStatistics();
 
   document.querySelector("#resetCurrentResults").addEventListener("click", () => {
@@ -1475,6 +1508,7 @@
     attempts = 0;
     correctAnswers = 0;
     streak = 0;
+    skipped = 0;
     renderStatistics();
     saveStatistics();
   });
@@ -1496,6 +1530,7 @@
       ...Object.entries(modeLabels).map(([mode, label]) => label + ": " + resultText(statistics.modes[mode])),
       "",
       "Minden ellenőrzés egy próbálkozás, a javítások is.",
+      "Az átugrott feladatok külön számlálódnak, nem számítanak próbálkozásnak.",
       "A megoldás felfedése utáni próbálkozások nem számítanak bele.",
       "Az elsőre helyes válaszokat csak ennek a számlálónak a bevezetése óta számoljuk.",
       "A feladattípusonkénti sorozat az adott típus egymást követő próbálkozásaira vonatkozik.",
